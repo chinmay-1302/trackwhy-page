@@ -1,0 +1,260 @@
+---
+import BrandIcon from "./BrandIcon.astro";
+import vistaLogo from "../assets/vista-lab-iisc.svg?url";
+
+interface Props {
+  bibtex: string;
+}
+
+const { bibtex } = Astro.props;
+
+const cards = [
+  {
+    icon: "simple-icons:github",
+    title: "Code",
+    text: "Attributor, renderer, analysis scripts, human annotations and raw model outputs.",
+    licence: "MIT · CC BY 4.0",
+    cta: "GitHub",
+    url: "https://github.com/chinmay-1302/trackwhy",
+  },
+  {
+    icon: "huggingface",
+    title: "Clips",
+    text: "284 rendered failure clips in both regimes, 3.6 GB.",
+    licence: "CC BY-NC-SA 3.0 (from MOT20)",
+    cta: "Hugging Face",
+    url: "https://huggingface.co/datasets/chinmay-1302/TrackWhy",
+  },
+  {
+    icon: "ri:file-pdf-2-line",
+    title: "Paper",
+    text: "Full method, appendices, prompts and every table.",
+    licence: "VLM4RWD @ NeurIPS 2026",
+    cta: "OpenReview",
+    url: "https://openreview.net/forum?id=TRJ7gFUnta",
+  },
+];
+---
+
+<footer id="release" class="site-footer">
+  <div class="wrap inner">
+    <p class="display takeaway">
+      The bottleneck isn’t seeing the boxes. It’s noticing
+      <span>who isn’t boxed</span>, over time.
+    </p>
+
+    <div class="cards">
+      {
+        cards.map((card) => (
+          <a class="card" href={card.url}>
+            <span class="icon">
+              <BrandIcon name={card.icon} />
+            </span>
+            <b class="card-title">{card.title}</b>
+            <span class="card-text">{card.text}</span>
+            <span class="card-licence">{card.licence}</span>
+            <span class="card-cta">{card.cta} →</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div id="cite" class="cite">
+      <div class="cite-head">
+        <h2 class="cite-title">Cite this paper</h2>
+        <button type="button" class="copy" data-copy-bibtex>Copy BibTeX</button>
+      </div>
+      <pre class="bib" id="bibtex">{bibtex}</pre>
+      <p class="cite-note">
+        If you use the release, please also cite MOT20 (<a
+          href="https://doi.org/10.48550/arXiv.2003.09003">Dendorfer et al., 2020</a
+        >). The clips are derivative works of MOT20 and carry its non-commercial
+        ShareAlike terms.
+      </p>
+    </div>
+
+    <div class="foot">
+      <p>
+        We thank Aumkesh Chaudhary and Syed Salahuddin Quadri for annotating the
+        clip corpus. Site built on <a
+          href="https://github.com/RomanHauksson/academic-project-astro-template"
+          >Roman Hauksson-Neill’s academic project page template</a
+        > (CC BY-SA 4.0).
+      </p>
+      <img
+        src={vistaLogo}
+        width="362"
+        height="70"
+        alt="VISTA Lab, Indian Institute of Science"
+        class="logo"
+      />
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll("[data-copy-bibtex]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const text = document.getElementById("bibtex")?.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Select and copy";
+      }
+      setTimeout(() => (button.textContent = "Copy BibTeX"), 2000);
+    });
+  });
+</script>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    color: var(--paper);
+    margin-top: 2rem;
+  }
+  .inner {
+    padding-top: 4rem;
+    padding-bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.75rem;
+  }
+  .takeaway {
+    margin: 0;
+    max-width: 56rem;
+    font-size: clamp(1.9rem, 4vw, 3.4rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .takeaway span {
+    color: var(--orange-light);
+  }
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .card {
+    flex: 1 1 15rem;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .card:hover {
+    background: var(--cream);
+  }
+  .card:focus-visible,
+  .copy:focus-visible,
+  .foot a:focus-visible,
+  .cite-note a:focus-visible {
+    outline: 3px solid var(--orange-light);
+    outline-offset: 2px;
+  }
+  .icon :global(svg),
+  .icon :global(span) {
+    width: 2rem;
+    height: 2rem;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+  }
+  .card-text {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .card-licence {
+    font-size: 0.8rem;
+    color: var(--ink-4);
+  }
+  .card-cta {
+    margin-top: auto;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .cite {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .cite-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .cite-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+  }
+  .copy {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    font: 600 0.9rem var(--font-body);
+  }
+  .copy:hover {
+    background: var(--cream);
+  }
+  .bib {
+    margin: 0;
+    padding: 1.1rem 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    font: 0.875rem/1.6 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .cite-note {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-3);
+  }
+  .cite-note a,
+  .foot a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(251, 250, 247, 0.18);
+  }
+  .foot p {
+    margin: 0;
+    max-width: 48rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #c9c6be;
+  }
+  .logo {
+    height: 2.1rem;
+    width: auto;
+    filter: invert(1);
+  }
+</style>

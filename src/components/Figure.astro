@@ -2,11 +2,33 @@
 
 ---
 
-<figure>
-  <div class="flex w-full justify-center **:my-0">
+<figure class="fig">
+  <div class="fig-media">
     <slot name="figure" />
   </div>
-  <figcaption class="text-center">
+  <figcaption>
     <slot name="caption" />
   </figcaption>
 </figure>
+
+<style>
+  .fig {
+    margin: 0.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .fig-media {
+    display: flex;
+    justify-content: center;
+  }
+  .fig-media :global(*) {
+    margin: 0;
+  }
+  figcaption {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink-4);
+    max-width: 70ch;
+  }
+</style>

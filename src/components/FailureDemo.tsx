@@ -89,17 +89,17 @@ export function FailureDemo() {
   }
 
   return (
-    <section className="not-prose my-8 rounded-2xl bg-zinc-100 p-4 sm:p-6 dark:bg-zinc-800">
+    <section className="not-prose my-2 rounded-2xl border border-[var(--rule)] bg-white p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm font-medium tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
+          <p className="font-[family-name:var(--font-display)] text-sm font-bold tracking-[0.08em] text-[var(--orange)] uppercase">
             Can you spot the failure?
           </p>
-          <p className="text-zinc-700 dark:text-zinc-200">
+          <p className="text-[var(--ink-2)]">
             Clip {index + 1} of {demoClips.length} · {clip.clip_id}
           </p>
         </div>
-        <p className="text-sm text-zinc-600 dark:text-zinc-300">
+        <p className="text-sm text-[var(--ink-3)]">
           {scored.length === 0
             ? "No scored answers yet."
             : `${agreed} of ${scored.length} — observers in our study agreed with the metric on 56–59% of clips like these.`}
@@ -113,7 +113,7 @@ export function FailureDemo() {
           <figure>
             <video
               ref={sfRef}
-              className="aspect-video h-auto w-full rounded-lg bg-black"
+              className="aspect-video h-auto w-full rounded-xl bg-black"
               src={withBase(clip.video)}
               poster={withBase(clip.poster)}
               muted
@@ -122,14 +122,14 @@ export function FailureDemo() {
               controls
               preload="auto"
             />
-            <figcaption className="mt-2 text-center text-sm text-zinc-600 dark:text-zinc-300">
+            <figcaption className="mt-2 text-center text-sm text-[var(--ink-3)]">
               Supervision-free
             </figcaption>
           </figure>
           <figure>
             <video
               ref={gtRef}
-              className="aspect-video h-auto w-full rounded-lg bg-black"
+              className="aspect-video h-auto w-full rounded-xl bg-black"
               src={withBase(clip.video_gt)}
               muted
               loop
@@ -137,7 +137,7 @@ export function FailureDemo() {
               controls
               preload="auto"
             />
-            <figcaption className="mt-2 text-center text-sm text-zinc-600 dark:text-zinc-300">
+            <figcaption className="mt-2 text-center text-sm text-[var(--ink-3)]">
               Ground-truth-informed
             </figcaption>
           </figure>
@@ -145,7 +145,7 @@ export function FailureDemo() {
       ) : (
         <video
           ref={sfRef}
-          className="aspect-video h-auto w-full rounded-lg bg-black"
+          className="aspect-video h-auto w-full rounded-xl bg-black"
           src={withBase(clip.video)}
           poster={withBase(clip.poster)}
           muted
@@ -168,10 +168,10 @@ export function FailureDemo() {
             type="button"
             onClick={() => choose(item.value)}
             disabled={revealed}
-            className={`min-h-11 flex-1 rounded-full px-4 py-2.5 text-base font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100 ${
+            className={`min-h-11 flex-1 rounded-full border-2 border-[var(--ink)] px-4 py-2.5 text-base font-semibold transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--orange)] ${
               answer === item.value
-                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                : "bg-zinc-200 text-zinc-800 hover:bg-zinc-300 disabled:opacity-60 dark:bg-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-600"
+                ? "bg-[var(--ink)] text-[var(--paper)]"
+                : "bg-white text-[var(--ink)] hover:bg-[var(--cream)] disabled:opacity-50"
             }`}
           >
             {item.label}
@@ -181,7 +181,7 @@ export function FailureDemo() {
 
       <div className="mt-4" aria-live="polite">
         {revealed && (
-          <div className="rounded-xl bg-white p-4 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+          <div className="rounded-xl bg-[var(--cream)] p-4 text-[var(--ink)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <p className="font-medium">
                 You said {displayLabel(answer)}. {metricLine(clip)}
@@ -189,7 +189,7 @@ export function FailureDemo() {
               <button
                 type="button"
                 onClick={goNext}
-                className="rounded-full bg-zinc-900 px-5 py-2 text-white hover:bg-black dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                className="min-h-11 rounded-full bg-[var(--ink)] px-5 py-2 font-semibold text-[var(--paper)] hover:bg-black focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--orange)]"
               >
                 Next clip
               </button>
@@ -197,7 +197,7 @@ export function FailureDemo() {
             <p className="mt-3">{clip.note}</p>
             <dl className="mt-3 grid gap-2 sm:grid-cols-2">
               <div>
-                <dt className="text-sm text-zinc-500 dark:text-zinc-400">
+                <dt className="text-sm text-[var(--ink-4)]">
                   Attributor condition
                 </dt>
                 <dd>
@@ -205,19 +205,19 @@ export function FailureDemo() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm text-zinc-500 dark:text-zinc-400">
+                <dt className="text-sm text-[var(--ink-4)]">
                   Observer A
                 </dt>
                 <dd>{displayLabel(clip.observer_a)}</dd>
               </div>
               <div>
-                <dt className="text-sm text-zinc-500 dark:text-zinc-400">
+                <dt className="text-sm text-[var(--ink-4)]">
                   Observer B
                 </dt>
                 <dd>{displayLabel(clip.observer_b)}</dd>
               </div>
               <div>
-                <dt className="text-sm text-zinc-500 dark:text-zinc-400">
+                <dt className="text-sm text-[var(--ink-4)]">
                   Qwen3.8-27B
                 </dt>
                 <dd>{displayLabel(clip.model)}</dd>
@@ -227,7 +227,7 @@ export function FailureDemo() {
         )}
       </div>
 
-      <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-300">
+      <p className="mt-4 text-sm text-[var(--ink-3)]">
         Twelve clips, stratified to match the paper: four misses observers
         called clean, three misses that flipped once convention knowledge was
         supplied, three identity changes, and two drift cases. Catching the
