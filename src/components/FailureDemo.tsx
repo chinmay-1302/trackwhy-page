@@ -232,7 +232,7 @@ export function FailureDemo() {
         called clean, three misses that flipped once convention knowledge was
         supplied, three identity changes, and two drift cases. Catching the
         identity changes and missing the entry events reproduces the pilot —
-        naive observers detected 6 of 10 misses and 5 of 5 identity changes.
+        naive observers detected 70% of misses and 5 of 5 identity changes.
       </p>
     </section>
   );
