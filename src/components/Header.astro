@@ -36,15 +36,53 @@ const { title, subtitle, conference, authors, affiliations, notes, links, nav } 
     <a href="#top" class="brand">TrackWhy</a>
     {
       nav && (
-        <div class="nav-links">
-          {nav.map((item) => (
-            <a href={item.href}>{item.label}</a>
-          ))}
-        </div>
+        <>
+          <button
+            type="button"
+            class="menu-btn"
+            aria-expanded="false"
+            aria-controls="site-menu"
+            aria-label="Open menu"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path class="bars" d="M4 7h16M4 12h16M4 17h16" />
+              <path class="cross" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <div id="site-menu" class="nav-links">
+            {nav.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </div>
+        </>
       )
     }
   </div>
 </nav>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>(".menu-btn");
+  const menu = document.getElementById("site-menu");
+  if (btn && menu) {
+    const setOpen = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      menu.classList.toggle("open", open);
+    };
+    btn.addEventListener("click", () =>
+      setOpen(btn.getAttribute("aria-expanded") !== "true"),
+    );
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setOpen(false);
+    });
+    matchMedia("(min-width: 640px)").addEventListener("change", (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
 
 <header id="top" class="wrap hero">
   <div class="hero-top">
@@ -146,6 +184,73 @@ const { title, subtitle, conference, authors, affiliations, notes, links, nav } 
   }
   .nav-links a:hover {
     color: var(--orange);
+  }
+  .menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.6rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .menu-btn:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .menu-btn path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .menu-btn .cross,
+  .menu-btn[aria-expanded="true"] .bars {
+    display: none;
+  }
+  .menu-btn[aria-expanded="true"] .cross {
+    display: inline;
+  }
+  @media (max-width: 639px) {
+    .site-nav {
+      position: relative;
+    }
+    .nav-row {
+      flex-wrap: nowrap;
+      padding-block: 0.4rem;
+    }
+    .menu-btn {
+      display: inline-flex;
+    }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.25rem 1.25rem 0.75rem;
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+      box-shadow: 0 12px 24px -16px rgb(21 24 29 / 0.35);
+    }
+    .nav-links.open {
+      display: flex;
+    }
+    .nav-links a {
+      padding: 0.8rem 0;
+      font-size: 1.05rem;
+      border-top: 1px solid var(--rule);
+    }
+    .nav-links a:first-child {
+      border-top: 0;
+    }
   }
   .hero {
     display: flex;
