@@ -1,0 +1,108 @@
+---
+import { withBase } from "../lib/base";
+
+interface Props {
+  video: string;
+  poster: string;
+  alt: string;
+  target: string;
+}
+
+const { video, poster, alt, target } = Astro.props;
+---
+
+<section aria-label="Can you spot the failure?" class="wrap band-wrap">
+  <div class="band">
+    <figure class="band-media">
+      <video
+        src={withBase(video)}
+        poster={withBase(poster)}
+        autoplay
+        muted
+        loop
+        playsinline
+        aria-label={alt}></video>
+    </figure>
+    <div class="band-text">
+      <p class="display band-title">Can you spot the failure?</p>
+      <p class="band-copy">
+        TrackEval counted this as a missed detection. Most observers see nothing
+        wrong. Try 12 clips: missed detection, identity change, or nothing
+        wrong? Naive observers caught <b>70%</b> of misses; the best VLM caught
+        <b class="red">1 of 143</b>.
+      </p>
+      <a class="band-cta" href={target}>Play the 12 clips →</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .band-wrap {
+    padding-bottom: 1rem;
+  }
+  .band {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 20px;
+    padding: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem 2.25rem;
+    align-items: center;
+  }
+  .band-media {
+    flex: 1 1 24rem;
+    min-width: 0;
+    margin: 0;
+  }
+  .band-media video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    background: #000;
+  }
+  .band-text {
+    flex: 1 1 20rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .band-title {
+    margin: 0;
+    font-size: clamp(2.1rem, 4vw, 3.25rem);
+  }
+  .band-copy {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: #d5d3cc;
+  }
+  .band-copy b {
+    color: var(--paper);
+  }
+  .band-copy b.red {
+    color: #ff8a80;
+  }
+  .band-cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.7rem 1.35rem;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .band-cta:hover {
+    background: #fff;
+  }
+  .band-cta:focus-visible {
+    outline: 3px solid var(--orange-light);
+    outline-offset: 2px;
+  }
+</style>

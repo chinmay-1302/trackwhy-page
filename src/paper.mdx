@@ -1,80 +1,55 @@
 ---
 title: "What Counts as a Tracking Failure? Measuring Disagreement Between Metrics, Human Observers, and Vision-Language Models"
-theme: device
+theme: light
 favicon: favicon.svg
 description: "A standard tracking metric counted these as failures. You will not see most of them. TrackWhy measures disagreement between metrics, human observers, and vision–language models on 284 MOT20 tracker-failure clips."
 thumbnail: social.png
 ---
 
-import Header from "./components/Header.astro";
-import Video from "./components/Video.astro";
-import HighlightedSection from "./components/HighlightedSection.astro";
+import Q from "./components/Q.astro";
+import Stats from "./components/Stats.astro";
+import Stat from "./components/Stat.astro";
 import Figure from "./components/Figure.astro";
 import Picture from "./components/Picture.astro";
 import FigureCard from "./components/FigureCard.astro";
 import { FailureDemo } from "./components/FailureDemo.tsx";
 import { SyncedRegimePlayer } from "./components/SyncedRegimePlayer.tsx";
-import { withBase } from "./lib/base";
 
 import figure1 from "./assets/figures/figure1_miss_blindness.png";
 import figure2 from "./assets/figures/figure2_rendering_regimes.png";
 import figure3 from "./assets/figures/figure3_detection_by_duration.png";
 import figure4 from "./assets/figures/figure4_standee.png";
-import teaserSrc from "./assets/teaser.mp4";
 
-<Header
-  title="What Counts as a Tracking Failure?"
-  conference="VLM4RWD @ NeurIPS 2026"
-  authors={[
-    {
-      name: "Chinmay Mhatre",
-      institution: "CiSTUP, Indian Institute of Science",
-      notes: ["*"],
-    },
-    {
-      name: "Sankalp Gawali",
-      institution: "CiSTUP, Indian Institute of Science",
-      notes: ["*"],
-    },
-    {
-      name: "Punit Rathore",
-      institution: "CiSTUP and Department of CPS, Indian Institute of Science",
-    },
-  ]}
-  notes={[{ symbol: "*", text: "Equal contribution" }]}
-  links={[
-    { name: "Paper", url: "https://openreview.net/pdf?id=TRJ7gFUnta", icon: "ri:file-pdf-2-line" },
-    { name: "Code", url: "https://github.com/chinmay-1302/trackwhy", icon: "simple-icons:github" },
-    { name: "Data", url: "https://huggingface.co/datasets/chinmay-1302/TrackWhy", icon: "huggingface" },
-    { name: "BibTeX", url: "#bibtex", icon: "ri:file-copy-2-line" },
-  ]}
->
-  <Video slot="background" src={teaserSrc} controls={false} />
-</Header>
+<Q id="spot" kicker="Try it" title="Missed detection, identity change, or nothing wrong?">
 
-<Figure>
-  <Video slot="figure" src={withBase("/clips/C021.mp4")} poster={withBase("/posters/C021.jpg")} controls={false} />
-  <Fragment slot="caption">TrackEval counted this as a missed detection. Most observers see nothing wrong.</Fragment>
-</Figure>
+A supervision-free clip plays with the tracker's own boxes and numeric IDs. Say whether you see a missed detection, an identity change, or nothing wrong. The reveal then plays the ground-truth-informed rendering of the same clip beside it.
 
-<HighlightedSection>
+<FailureDemo client:visible />
 
-## TL;DR
+</Q>
+
+<Q id="q1" n="Q1" kicker="TL;DR" title="What counts as a failure?">
+
+<Stats>
+  <Stat value="284" label="MOT20 tracker-failure clips" />
+  <Stat value="3" label="accounts of each failure: rules, humans, VLMs" />
+  <Stat value="4 × 20" label="vision–language models × conditions" />
+</Stats>
 
 - A rule-based attributor, human observers, and four vision–language models disagree systematically about what caused the same 284 tracker failures.
 - Two annotators independently labelled 41% and 44% of clips in our stratified corpus as showing **no visible error** — an observability gap between what a metric counts and what an observer can perceive.
 - MOT20's own annotations explain 22 of 282 apparent visible misses; the rest trace to six classes of annotation contamination.
 - The best model reaches κ = 0.144, confined entirely to identity changes. Across four models and twenty conditions, recall on missed detections never exceeds 2.8%.
 
-</HighlightedSection>
+</Q>
 
-## Can you spot the failure?
+<Q id="q2" n="Q2" kicker="Observability" title="Can people see what the metric counts?">
 
-A supervision-free clip plays with the tracker's own boxes and numeric IDs. Say whether you see a missed detection, an identity change, or nothing wrong. The reveal then plays the ground-truth-informed rendering of the same clip beside it.
-
-<FailureDemo client:visible />
-
-## The observability gap
+<Stats>
+  <Stat value="41% · 44%" label="“no visible error”, per annotator" tone="blue" />
+  <Stat value="68% → 4%" label="3-frame vs 100+-frame failures" tone="blue" />
+  <Stat value="29 px" label="median height at entry" tone="blue" />
+</Stats>
 
 Two annotators independently labelled 41% and 44% of clips in our stratified corpus as showing no visible error. Those rates are measured over a corpus stratified at roughly 30 clips per condition category; they are not an estimate of how often tracking failures go unobserved in MOT20 at large.
 
@@ -87,7 +62,29 @@ Two mechanisms account for the gap. Duration: where the tracker held a box on th
   <Fragment slot="caption">Rate of `no_error_visible` responses by failure duration. Three human observers decline from 68%/58% at three frames to 4%/7% above one hundred; Qwen3.8-27B under ground-truth-informed rendering does not vary. Wilson 95% intervals.</Fragment>
 </Figure>
 
-## What the annotations explain
+### What convention knowledge recovers
+
+A verifier made a second pass over a 170-clip sample, this time knowing the annotation convention. Of the 76 clips the verifier had labelled `no_error_visible` in the forward pass, 47 were reclassified as misses. No clip carrying any other forward label changed, and none gained `no_error_visible`.
+
+| Forward condition | Reclassified |
+| :--- | ---: |
+| `visible_miss` / `visible_miss_truncated` | 32 / 32 |
+| `partial_occl_*` | 11 / 16 |
+| `full_occl_*` | 3 / 15 |
+| `unattributed_*` | 1 / 8 |
+| `track_drift_to_static` | 0 / 5 |
+
+Convention knowledge recovers the failure where the target was on screen and its unmarked presence went uncounted, and recovers nothing where there was nothing to see. The informed pass was necessarily second, so policy knowledge and order are confounded.
+
+</Q>
+
+<Q id="q3" n="Q3" kicker="Annotations" title="Then what is the metric counting?">
+
+<Stats>
+  <Stat value="282 → 22" label="apparent visible misses that survive" tone="slate" />
+  <Stat value="−205" label="removed by frame-boundary truncation" tone="slate" />
+  <Stat value="7 IDs" label="matched to one stationary standee" tone="slate" />
+</Stats>
 
 282 events are apparent visible misses: the target carries visibility ≥ 0.8 and no tracker box. Twenty-two survive attribution. Visibility encodes occlusion by annotated objects but not by unannotated scene structure, and it does not encode truncation, so a pedestrian 60% outside the frame can carry visibility 1.00.
 
@@ -95,7 +92,7 @@ Two mechanisms account for the gap. Duration: where the tracker held a box on th
 | :--- | ---: |
 | Apparent visible miss (raw) | 282 |
 | − within 40 px of unannotated static structure | −12 |
-| − truncated by the frame boundary | −205 |
+| − truncated by the frame boundary | **−205** |
 | − sub-3-frame flicker | −37 |
 | − localisation drift below IoU 0.5 | −6 |
 | Visible miss (final) | **22** |
@@ -116,7 +113,26 @@ Six contamination classes account for the rest of the cascade, plus two matching
   <Fragment slot="caption">A stationary false positive beside a standee in MOT20-01 is matched to seven ground-truth identities across 258 frames. The box is correctly matched under the metric and carries no signal in the visibility field.</Fragment>
 </Figure>
 
-## Two renderings of the same failure
+</Q>
+
+<Q id="q4" n="Q4" kicker="Diagnosis" title="Can a VLM diagnose it?">
+
+<Stats>
+  <Stat value="κ 0.144" label="best agreement, Qwen3.8-27B" tone="red" />
+  <Stat value="≤ 2.8%" label="miss recall, every condition" tone="red" />
+  <Stat value="83%" label="identity changes caught" tone="red" />
+</Stats>
+
+Four models saw the same clips. The strongest result is Qwen3.8-27B under supervision-free rendering: κ = 0.144, confined entirely to identity changes. Across four models and twenty conditions, recall on missed detections never exceeds 2.8%.
+
+<Figure>
+  <FigureCard slot="figure">
+    <Picture src={figure1} alt="Bar chart of detection rate by failure class under supervision-free rendering. Human observers detect misses; Qwen3.8-27B does not, while its identity-change recall sits near the human interval." />
+  </FigureCard>
+  <Fragment slot="caption">Detection rate by failure class under supervision-free rendering. Human bars are the rate at which a clip was flagged as containing any failure; the model bar is exact-class recall. Wilson 95% intervals on the human bars; note the difference in n.</Fragment>
+</Figure>
+
+### Two renderings of the same failure
 
 The ground-truth-informed highlight re-anchors to the matched track. The supervision-free highlight is pinned to one raw tracker ID and never re-anchors. Only the second rendering is available to someone without ground truth, so it is the practitioner-relevant one.
 
@@ -135,85 +151,35 @@ The ground-truth-informed highlight re-anchors to the matched track. The supervi
   <Fragment slot="caption">At an identity change the two regimes diverge. Ground-truth-informed rendering follows the physical person; supervision-free rendering ends with the original tracker ID.</Fragment>
 </Figure>
 
-## Can a VLM diagnose it?
+</Q>
 
-Four models saw the same clips. The strongest result is Qwen3.8-27B under supervision-free rendering: κ = 0.144, confined entirely to identity changes. Across four models and twenty conditions, recall on missed detections never exceeds 2.8%.
+<Q id="q5" n="Q5" kicker="Prompting" title="Does a better prompt fix it?">
 
-<div class="not-prose my-6 grid gap-3 sm:grid-cols-3">
-  <div class="rounded-xl bg-zinc-100 p-4 text-center dark:bg-zinc-800">
-    <div class="text-3xl font-medium">0.144</div>
-    <div class="text-sm text-zinc-600 dark:text-zinc-300">Best κ, Qwen3.8-27B</div>
-  </div>
-  <div class="rounded-xl bg-zinc-100 p-4 text-center dark:bg-zinc-800">
-    <div class="text-3xl font-medium">2.8%</div>
-    <div class="text-sm text-zinc-600 dark:text-zinc-300">Miss-recall ceiling</div>
-  </div>
-  <div class="rounded-xl bg-zinc-100 p-4 text-center dark:bg-zinc-800">
-    <div class="text-3xl font-medium">4 × 20</div>
-    <div class="text-sm text-zinc-600 dark:text-zinc-300">Models × conditions</div>
-  </div>
-</div>
+<Stats>
+  <Stat value="0.23 → 0.77" label="fragmentation recall, from the prompt alone" tone="red" />
+  <Stat value="1 / 143" label="misses recovered, at best" tone="red" />
+</Stats>
 
-<Figure>
-  <FigureCard slot="figure">
-    <Picture src={figure1} alt="Bar chart of detection rate by failure class under supervision-free rendering. Human observers detect misses; Qwen3.8-27B does not, while its identity-change recall sits near the human interval." />
-  </FigureCard>
-  <Fragment slot="caption">Detection rate by failure class under supervision-free rendering. Human bars are the rate at which a clip was flagged as containing any failure; the model bar is exact-class recall. Wilson 95% intervals on the human bars; note the difference in n.</Fragment>
-</Figure>
+The supervision-free condition changed rendering and prompt together, so a third condition separates them: the unmodified ground-truth-informed prompt applied to the supervision-free renders. The prompt, not the rendering, moves the result. It adds a worked fragmentation example and drops the instruction not to assume an error occurred.
 
-## Why not?
+| Rendering | Prompt | κ | Fragmentation recall | Miss recall |
+| :--- | :--- | ---: | ---: | ---: |
+| Ground-truth-informed | Ground-truth-informed | 0.106 | 0.292 | 0 / 143 |
+| Supervision-free | Ground-truth-informed | 0.071 | 0.226 | 0 / 143 |
+| Supervision-free | Tracker-only | **0.144** | **0.774** | 1 / 143 |
+
+Fragmentation recall rises from 0.226 to 0.774 (paired exact McNemar, p = 3.7 × 10⁻⁹); misses do not move. The prompt that produces the gain names the failure pattern it recovers, and a diagnostic that requires knowing the failure mode in advance is of limited use for finding failure modes.
+
+</Q>
+
+<Q id="q6" n="Q6" kicker="Controls" title="So why not?">
+
+<Stats>
+  <Stat value="93 / 100" label="frames where Qwen3-VL-8B sees the highlight" />
+  <Stat value=".950 / .947" label="unbroken-track rate, event-centred vs uniform" />
+  <Stat value="0 / 40" label="rendering conditions that beat their null" />
+</Stats>
 
 On 100 single frames drawn before and within false-negative intervals, Qwen3-VL-8B detects the highlight at 93/100. Event-centred sampling that guarantees eight frames inside the failure window leaves the unbroken-track rate at 0.950, against 0.947 under uniform sampling. Forty rendering conditions, including a ground-truth overlay, produce no condition that clears its selection-corrected null.
 
-## What convention knowledge recovers
-
-A verifier made a second pass over a 170-clip sample, this time knowing the annotation convention. Of the 76 clips the verifier had labelled `no_error_visible` in the forward pass, 47 were reclassified as misses. No clip carrying any other forward label changed, and none gained `no_error_visible`.
-
-Reclassification tracks how much of the target was visible:
-
-| Forward condition | Reclassified |
-| :--- | ---: |
-| `visible_miss` / `visible_miss_truncated` | 32 / 32 |
-| `partial_occl_*` | 11 / 16 |
-| `full_occl_*` | 3 / 15 |
-| `unattributed_*` | 1 / 8 |
-| `track_drift_to_static` | 0 / 5 |
-
-Convention knowledge recovers the failure where the target was on screen and its unmarked presence went uncounted, and recovers nothing where there was nothing to see. The informed pass was necessarily second, so policy knowledge and order are confounded.
-
-## The release
-
-| Contents | Where | Licence |
-| :--- | :--- | :--- |
-| Code, annotations, model outputs | [github.com/chinmay-1302/trackwhy](https://github.com/chinmay-1302/trackwhy) | MIT / CC BY 4.0 |
-| Rendered clips (3.6 GB) | [hf.co/datasets/chinmay-1302/TrackWhy](https://huggingface.co/datasets/chinmay-1302/TrackWhy) | CC BY-NC-SA 3.0 |
-
-```bash
-hf download chinmay-1302/TrackWhy --repo-type dataset --local-dir trackwhy-clips
-git clone https://github.com/chinmay-1302/trackwhy
-```
-
-If you use this release, cite the paper [@mhatre2026what] and MOT20 [@dendorfer2020mot20]. The clips are derivative works of MOT20 and carry its non-commercial ShareAlike terms.
-
-## Citation
-
-<div id="bibtex" />
-
-```bibtex
-@inproceedings{
-	mhatre2026what,
-	title={What Counts as a Tracking Failure? Measuring Disagreement Between Metrics, Human Observers, and Vision-Language Models},
-	author={Chinmay Mhatre and Sankalp Gawali and Punit Rathore},
-	booktitle={Grounded and Faithful Vision-Language Models for Real-World Deployment 2026},
-	year={2026},
-	url={https://openreview.net/forum?id=TRJ7gFUnta}
-}
-```
-
-## Acknowledgements
-
-We thank Aumkesh Chaudhary and Syed Salahuddin Quadri for their work annotating the clip corpus. This page is built from [Roman Hauksson-Neill's academic project page template](https://github.com/RomanHauksson/academic-project-astro-template), CC BY-SA 4.0.
-
-## Bibliography
-
-[^ref]
+</Q>

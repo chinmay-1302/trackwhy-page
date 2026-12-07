@@ -1,5 +1,8 @@
 ---
 import Table from "../components/Table.astro";
+import Header from "../components/Header.astro";
+import SpotBand from "../components/SpotBand.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 
 import "../styles/global.css";
 import "katex/dist/katex-swap.css";
@@ -19,7 +22,7 @@ const {
   description,
   favicon,
   thumbnail,
-  theme = "device",
+  theme = "light",
 } = frontmatter as Frontmatter;
 
 const baseUrl = import.meta.env.BASE_URL;
@@ -29,10 +32,32 @@ const ogImage =
   (Astro.site
     ? new URL(prefix + thumbnail, Astro.site).href
     : prefix + thumbnail);
+
+const [headline, ...rest] = title.split("? ");
+const subtitle = rest.join("? ");
+
+const questions = [
+  { href: "#spot", n: "▶", label: "Can you spot the failure?" },
+  { href: "#q1", n: "Q1", label: "What counts as a failure?" },
+  { href: "#q2", n: "Q2", label: "Can people see what the metric counts?" },
+  { href: "#q3", n: "Q3", label: "Then what is the metric counting?" },
+  { href: "#q4", n: "Q4", label: "Can a VLM diagnose it?" },
+  { href: "#q5", n: "Q5", label: "Does a better prompt fix it?" },
+  { href: "#q6", n: "Q6", label: "So why not?" },
+  { href: "#release", n: "↓", label: "Release and citation" },
+];
+
+const bibtex = `@inproceedings{mhatre2026what,
+  title = {What Counts as a Tracking Failure? Measuring Disagreement Between Metrics, Human Observers, and Vision-Language Models},
+  author = {Chinmay Mhatre and Sankalp Gawali and Punit Rathore},
+  booktitle = {Grounded and Faithful Vision-Language Models for Real-World Deployment 2026},
+  year = {2026},
+  url = {https://openreview.net/forum?id=TRJ7gFUnta}
+}`;
 ---
 
 <!doctype html>
-<html class="bg-white dark:bg-zinc-900" lang="en" data-theme={theme}>
+<html lang="en" data-theme={theme}>
   <head>
     <meta charset="UTF-8" />
     {description && <meta name="description" content={description} />}
@@ -48,19 +73,95 @@ const ogImage =
 
     <title>{title}</title>
   </head>
-  <body
-    class="prose prose-lg prose-zinc dark:prose-invert prose-a:text-blue-600 prose-a:hover:text-blue-900 prose-a:dark:text-blue-200 prose-a:dark:hover:text-blue-100 prose-a:underline prose-a:decoration-dashed prose-a:underline-offset-4 prose-a:hover:decoration-solid prose-a:font-normal prose-code:bg-zinc-200 prose-code:dark:bg-zinc-800 prose-code:text-zinc-800 prose-code:dark:text-zinc-200 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:font-medium prose-code:before:content-none prose-code:after:content-none max-w-none pt-16 pb-6 font-(family-name:--font-noto-sans)"
-  >
-    <main>
-      <Content components={{ table: Table }} />
-    </main>
-    <footer class="mx-auto max-w-[50rem] px-6 text-center">
-      <p class="prose-sm text-center">
-        Built with <a
-          href="https://research-template.roman.technology"
-          rel="nofollow">Roman Hauksson-Neill's project page template</a
-        >
-      </p>
-    </footer>
+  <body>
+    <Header
+      title={`${headline}?`}
+      subtitle={subtitle}
+      conference="VLM4RWD · NeurIPS 2026"
+      authors={[
+        { name: "Chinmay Mhatre", affiliations: [1], notes: ["*"] },
+        { name: "Sankalp Gawali", affiliations: [1], notes: ["*"] },
+        { name: "Punit Rathore", affiliations: [1, 2] },
+      ]}
+      affiliations={[
+        "CiSTUP, Indian Institute of Science, Bengaluru",
+        "Department of Cyber-Physical Systems, IISc",
+      ]}
+      notes={[{ symbol: "*", text: "equal contribution" }]}
+      links={[
+        {
+          name: "Paper",
+          url: "https://openreview.net/pdf?id=TRJ7gFUnta",
+          icon: "ri:file-pdf-2-line",
+          primary: true,
+        },
+        {
+          name: "Code",
+          url: "https://github.com/chinmay-1302/trackwhy",
+          icon: "simple-icons:github",
+        },
+        {
+          name: "Data",
+          url: "https://huggingface.co/datasets/chinmay-1302/TrackWhy",
+          icon: "huggingface",
+        },
+        { name: "BibTeX", url: "#cite", icon: "ri:file-copy-2-line" },
+      ]}
+      nav={[
+        { href: "#spot", label: "Spot the failure" },
+        { href: "#q1", label: "The questions" },
+        { href: "#release", label: "Release" },
+        { href: "#cite", label: "Cite" },
+      ]}
+    />
+
+    <SpotBand
+      video="/clips/C021.mp4"
+      poster="/posters/C021.jpg"
+      alt="A tracker-failure clip from MOT20: TrackEval counts a missed detection here, but most observers see nothing wrong."
+      target="#spot"
+    />
+
+    <div class="wrap layout">
+      <nav aria-label="Questions" class="toc">
+        <div class="kick" style="margin-bottom: 0.6rem">The questions</div>
+        {
+          questions.map((q) => (
+            <a href={q.href}>
+              <b>{q.n}</b>
+              <span>{q.label}</span>
+            </a>
+          ))
+        }
+      </nav>
+      <main class="content">
+        <Content components={{ table: Table }} />
+      </main>
+    </div>
+
+    <SiteFooter bibtex={bibtex} />
+
+    <script>
+      // Highlight the question currently in view in the sidebar index.
+      const links = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>(".toc a"),
+      );
+      const byId = new Map(
+        links.map((a) => [a.getAttribute("href")?.slice(1) ?? "", a]),
+      );
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            links.forEach((a) => a.removeAttribute("aria-current"));
+            byId.get(entry.target.id)?.setAttribute("aria-current", "true");
+          }
+        },
+        { rootMargin: "-30% 0px -60% 0px" },
+      );
+      document
+        .querySelectorAll(".content .q, #release")
+        .forEach((el) => observer.observe(el));
+    </script>
   </body>
 </html>

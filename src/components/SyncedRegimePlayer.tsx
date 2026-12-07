@@ -69,13 +69,13 @@ export function SyncedRegimePlayer({
   }
 
   return (
-    <section className="not-prose my-6">
+    <section className="not-prose my-2">
       <p className="sr-only">{alt}</p>
       <div className="grid gap-3 md:grid-cols-2">
         <figure>
           <video
             ref={leftRef}
-            className="aspect-video h-auto w-full rounded-lg bg-black"
+            className="aspect-video h-auto w-full rounded-xl bg-black"
             src={withBase(supervisionFree)}
             poster={withBase(poster)}
             muted
@@ -83,19 +83,19 @@ export function SyncedRegimePlayer({
             playsInline
             preload="metadata"
           />
-          <figcaption className="mt-2 text-center">Supervision-free</figcaption>
+          <figcaption className="mt-2 text-center text-sm text-[var(--ink-3)]">Supervision-free</figcaption>
         </figure>
         <figure>
           <video
             ref={rightRef}
-            className="aspect-video h-auto w-full rounded-lg bg-black"
+            className="aspect-video h-auto w-full rounded-xl bg-black"
             src={withBase(groundTruth)}
             muted
             loop
             playsInline
             preload="metadata"
           />
-          <figcaption className="mt-2 text-center">
+          <figcaption className="mt-2 text-center text-sm text-[var(--ink-3)]">
             Ground-truth-informed
           </figcaption>
         </figure>
@@ -104,7 +104,7 @@ export function SyncedRegimePlayer({
         <button
           type="button"
           onClick={toggle}
-          className="rounded-full bg-zinc-800 px-5 py-2 text-white hover:bg-black dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-white"
+          className="min-h-11 rounded-full border-2 border-[var(--ink)] bg-white px-5 py-2 font-semibold text-[var(--ink)] hover:bg-[var(--cream)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--orange)]"
         >
           {playing ? "Pause both" : "Play both"}
         </button>

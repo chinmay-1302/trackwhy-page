@@ -1,139 +1,203 @@
 ---
 import BrandIcon from "./BrandIcon.astro";
+import vistaLogo from "../assets/vista-lab-iisc.svg?url";
 
 type Author = {
   name: string;
   url?: string;
-  institution?: string;
+  affiliations: number[];
   notes?: string[];
-};
-
-type Note = {
-  symbol: string;
-  text: string;
 };
 
 type Link = {
   url: string;
   name: string;
   icon?: string;
+  primary?: boolean;
 };
 
 interface Props {
   title: string;
-  authors: Author[];
+  subtitle?: string;
   conference?: string;
-  notes?: Note[];
+  authors: Author[];
+  affiliations: string[];
+  notes?: { symbol: string; text: string }[];
   links?: Link[];
+  nav?: { href: string; label: string }[];
 }
 
-const { title, authors, conference, notes, links } = Astro.props;
-
-const hasBackground = Astro.slots.has("background");
+const { title, subtitle, conference, authors, affiliations, notes, links, nav } =
+  Astro.props;
 ---
 
-<header
-  class:list={[
-    "full-bleed relative mb-12",
-    hasBackground && "-mt-16 pt-24 pb-28",
-  ]}
->
-  {
-    hasBackground && (
-      <div class="cover absolute inset-0 z-0 overflow-hidden">
-        <slot name="background" />
-        {/* Darken the cover so the white header text stays legible. */}
-        <div class="absolute inset-0 bg-black/65" />
-      </div>
-    )
-  }
-  <div
-    class:list={[
-      "relative z-10 mx-auto flex max-w-[50rem] flex-col items-center px-6 text-center",
-      hasBackground
-        ? "gap-10 text-white prose-headings:text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.45)]"
-        : "gap-6",
-    ]}
-  >
-    <h1 class="my-0 text-5xl font-medium">{title}</h1>
-    <div class="flex flex-row flex-wrap justify-center gap-x-8 gap-y-4">
-      {
-        authors.map((author) => (
-          <div class="flex flex-col items-center text-center">
-            <div class="flex flex-row text-xl">
-              {author.url ? (
-                <a class:list={[hasBackground && "not-prose text-blue-200 hover:text-blue-100 underline decoration-dashed underline-offset-4 hover:decoration-solid"]} href={author.url}>{author.name}</a>
-              ) : (
-                author.name
-              )}
-              {author.notes && (
-                <sup class="text-xl">
-                  {author.notes.map(
-                    (note, index, array) =>
-                      note + (index < array.length - 1 ? "," : ""),
-                  )}
-                </sup>
-              )}
-            </div>
-            {author.institution && <div>{author.institution}</div>}
-          </div>
-        ))
-      }
-    </div>
-    {conference && <div>{conference}</div>}
+<nav aria-label="Site" class="site-nav">
+  <div class="wrap nav-row">
+    <a href="#top" class="brand">TrackWhy</a>
     {
-      notes && (
-        <div class="text-center text-sm">
-          {
-            // prettier-ignore
-            notes.map((note, index, array) => (
-              <span>
-                <sup>{note.symbol}</sup>{note.text}{index < array.length - 1 ? "," : ""}
-              </span>
-            ))
-          }
-        </div>
-      )
-    }
-    {
-      links && (
-        <div class="not-prose flex flex-row flex-wrap justify-center gap-2">
-          {links.map((link) => (
-            <a
-              href={link.url}
-              class:list={[
-                "flex min-h-11 flex-row items-center gap-2 rounded-full px-5 py-2 text-lg hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
-                hasBackground
-                  ? "bg-white text-zinc-800 text-shadow-none hover:bg-zinc-200"
-                  : "bg-zinc-800 text-white hover:bg-black focus-visible:outline-zinc-900 dark:bg-zinc-200 dark:text-zinc-900 dark:hover:bg-zinc-50",
-              ]}
-            >
-              {link.icon && <BrandIcon name={link.icon} />}
-              <span>{link.name}</span>
-            </a>
+      nav && (
+        <div class="nav-links">
+          {nav.map((item) => (
+            <a href={item.href}>{item.label}</a>
           ))}
         </div>
       )
     }
   </div>
+</nav>
+
+<header id="top" class="wrap hero">
+  <div class="hero-top">
+    {conference && <div class="kick">{conference}</div>}
+    <img
+      src={vistaLogo}
+      width="362"
+      height="70"
+      alt="VISTA Lab, Indian Institute of Science"
+      class="logo"
+    />
+  </div>
+  <h1 class="display title">{title}</h1>
+  {subtitle && <p class="subtitle">{subtitle}</p>}
+  <p class="authors">
+    {
+      authors.map((author, i) => (
+        <>
+          {author.url ? (
+            <a href={author.url}>
+              <b>{author.name}</b>
+            </a>
+          ) : (
+            <b>{author.name}</b>
+          )}
+          <sup>
+            {[...(author.notes ?? []), ...author.affiliations.map(String)].join(
+              ",",
+            )}
+          </sup>
+          {i < authors.length - 1 && <span class="sep"> · </span>}
+        </>
+      ))
+    }
+  </p>
+  <p class="affils">
+    {
+      affiliations.map((aff, i) => (
+        <span>
+          <sup>{i + 1}</sup>
+          {aff}
+          {i < affiliations.length - 1 && " · "}
+        </span>
+      ))
+    }
+    {
+      notes?.map((note) => (
+        <span>
+          {" · "}
+          <sup>{note.symbol}</sup>
+          {note.text}
+        </span>
+      ))
+    }
+  </p>
+  {
+    links && (
+      <div class="links">
+        {links.map((link) => (
+          <a href={link.url} class:list={["pill", link.primary && "solid"]}>
+            {link.icon && <BrandIcon name={link.icon} />}
+            <span>{link.name}</span>
+          </a>
+        ))}
+      </div>
+    )
+  }
 </header>
 
 <style>
-  /* Make the slotted cover (Picture/Video, or a plain <img>/<video>) fill the
-     header, overriding those components' figure styling. Scoped to `.cover`.
-     Kept as scoped CSS because expressing it with Tailwind would require
-     repeating the descendant variant on every declaration. */
-  .cover :global(:is(picture, img, video)) {
-    position: absolute;
-    inset: 0;
-    /* Zero the margin that `prose` adds to media elements, which would
-       otherwise push the cover down and expose the page background. */
+  .site-nav {
+    border-bottom: 1px solid var(--rule);
+  }
+  .nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-block: 0.9rem;
+  }
+  .brand {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .nav-links a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .nav-links a:hover {
+    color: var(--orange);
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    padding-top: 4rem;
+    padding-bottom: 3rem;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .logo {
+    height: 2.5rem;
+    width: auto;
+  }
+  .title {
     margin: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    object-fit: cover;
-    border-radius: 0;
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .subtitle {
+    margin: 0;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--ink-3);
+    text-wrap: balance;
+  }
+  .authors {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--ink-2);
+  }
+  .authors a {
+    color: inherit;
+  }
+  .affils {
+    margin: -0.6rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
   }
 </style>
