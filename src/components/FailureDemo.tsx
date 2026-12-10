@@ -5,6 +5,7 @@ import {
   type DemoClip,
   type VisitorAnswer,
 } from "@/data/demo-clips";
+import { track } from "@/lib/analytics";
 import { withBase } from "@/lib/base";
 
 const ANSWERS: { value: VisitorAnswer; label: string; hint: string }[] = [
@@ -72,6 +73,7 @@ export function FailureDemo() {
   const gtRef = useRef<HTMLVideoElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLElement>(null);
+  const startedRef = useRef(false);
 
   const clip = demoClips[index];
   const nextClip = demoClips[index + 1];
@@ -104,14 +106,33 @@ export function FailureDemo() {
     return () => left.removeEventListener("timeupdate", sync);
   }, [submitted, index]);
 
+  function pick(answer: VisitorAnswer) {
+    setSelected(answer);
+    if (!startedRef.current) {
+      startedRef.current = true;
+      track("quiz_started", { clip_id: clip.clip_id });
+    }
+  }
+
   function check() {
     if (!selected || submitted) return;
+    const result = outcomeFor(clip, selected);
+    const next = [...results];
+    next[index] = result;
     setSubmitted(true);
-    setResults((prev) => {
-      const next = [...prev];
-      next[index] = outcomeFor(clip, selected);
-      return next;
+    setResults(next);
+    track("quiz_answer_checked", {
+      clip_id: clip.clip_id,
+      clip_number: index + 1,
+      answer: selected,
+      outcome: result,
     });
+    if (isLast) {
+      track("quiz_completed", {
+        matched: next.filter((r) => r === "match").length,
+        scored: next.filter((r) => r === "match" || r === "mismatch").length,
+      });
+    }
   }
 
   function advance() {
@@ -250,7 +271,7 @@ export function FailureDemo() {
                 name={`qz-${clip.clip_id}`}
                 value={item.value}
                 checked={isPicked}
-                onChange={() => setSelected(item.value)}
+                onChange={() => pick(item.value)}
               />
               <span className="qz-mark" aria-hidden="true">
                 {state === "is-right" ? (

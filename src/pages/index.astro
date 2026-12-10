@@ -141,6 +141,27 @@ const bibtex = `@inproceedings{mhatre2026what,
     <SiteFooter bibtex={bibtex} />
 
     <script>
+      import { track } from "../lib/analytics";
+
+      // The page is left right after these clicks, so send at once by beacon.
+      document.addEventListener("click", (e) => {
+        const link = (e.target as HTMLElement).closest<HTMLAnchorElement>(
+          "a[href^='http']",
+        );
+        if (!link || link.host === location.host) return;
+        track(
+          "outbound_click",
+          {
+            target: link.host,
+            url: link.href,
+            section: link.closest("header, footer")?.localName ?? "body",
+          },
+          { transport: "sendBeacon", send_instantly: true },
+        );
+      });
+    </script>
+
+    <script>
       // Highlight the question currently in view in the sidebar index.
       const links = Array.from(
         document.querySelectorAll<HTMLAnchorElement>(".toc a"),
